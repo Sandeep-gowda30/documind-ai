@@ -1,0 +1,13 @@
+@import url('https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; --navy: #14213D; --cream: #F4EDE0; --coral: #FF6B5B; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--cream); color: var(--navy); font-family: 'Urbanist', sans-serif; }
+button, input, textarea { font: inherit; }
+::selection { background: #ffd1ca; color: #14213D; }
+.soft-grid { background-image: radial-gradient(rgba(20,33,61,.075) .7px, transparent .7px); background-size: 17px 17px; }
+.glass { background: rgba(255,255,255,.76); backdrop-filter: blur(18px); }
