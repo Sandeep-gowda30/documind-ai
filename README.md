@@ -1,91 +1,159 @@
 # DocuMind AI – Chat With Your Documents
 
-DocuMind AI is an AI-powered document question-answering application that allows users to upload PDF documents, ask questions in natural language, and receive context-aware answers supported by relevant document passages and page-level citations.
+**An AI-powered document assistant that lets users upload PDFs, ask questions in natural language, and receive context-aware answers with source citations.**
 
-The application uses Retrieval-Augmented Generation (RAG) to retrieve relevant information from uploaded documents before generating answers with Google Gemini.
+DocuMind AI is a full-stack application built using Next.js, Express, TypeScript, PostgreSQL and Google Gemini. It uses Retrieval-Augmented Generation (RAG) to retrieve relevant document content before generating answers, helping users understand their documents without manually searching through lengthy files.
 
-## Features
+---
 
-- **User Authentication:** Secure signup and login with password hashing and JWT authentication.
-- **PDF Upload:** Upload and manage PDF documents.
-- **Document Processing:** Extract text from PDF documents and divide it into manageable chunks.
-- **AI-Powered Embeddings:** Generate document and query embeddings using Google Gemini.
-- **Semantic Search:** Retrieve relevant passages using vector similarity.
-- **Hybrid Retrieval:** Combine semantic similarity with keyword matching.
-- **Document Question Answering:** Ask questions about uploaded documents using natural language.
-- **Source Citations:** Display relevant document names, page numbers, and supporting passages.
-- **Document Management:** View, download, replace, and delete uploaded documents.
-- **Document Isolation:** Retrieve information according to the authenticated user and selected document.
-- **Responsive Interface:** Modern interface designed for desktop and mobile devices.
-- **Docker Support:** Run the application and its services using Docker Compose.
+## Application Overview
+
+DocuMind AI allows users to maintain their own document collections and interact with their content through an AI-powered conversational interface.
+
+### Screenshots
+
+#### 1. Application Overview
+![Application Overview](screenshots/Overview.png)
+
+#### 2. Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+#### 3. Document Upload
+![Document Upload](screenshots/document-upload.png)
+
+#### 4. AI Chat and Generated Answers
+![AI Chat](screenshots/chat-answer.png)
+
+#### 5. Source Citations
+![Source Citations](screenshots/source-citations.png)
+
+---
+
+## Key Features
+
+- **User Authentication:** User registration, login and authenticated access to documents.
+- **PDF Upload:** Upload PDF documents for text extraction and processing.
+- **Document Management:** Manage uploaded documents, including replacement and deletion.
+- **AI-Powered Conversations:** Ask natural-language questions about uploaded documents.
+- **Retrieval-Augmented Generation:** Retrieve relevant document chunks and provide them as context to the language model.
+- **Source Citations:** Display supporting document references and excerpts alongside generated answers.
+- **Document Isolation:** Associate documents and their extracted content with the respective authenticated user.
+- **Conversation Experience:** Interact with document content through a conversational interface.
+- **Docker Support:** Run the frontend, backend and PostgreSQL database using Docker Compose.
+
+---
 
 ## Technology Stack
 
-| Layer | Technologies |
+| Layer | Technology |
 |---|---|
-| Frontend | Next.js, React.js, TypeScript |
+| Frontend | Next.js 15, React 19 |
 | Styling | Tailwind CSS |
-| Backend | Node.js, Express.js, TypeScript |
+| Backend | Node.js, Express.js |
+| Language | TypeScript |
 | Database | PostgreSQL |
-| AI Integration | Google Gemini API |
-| Embeddings | Gemini Embedding Model |
-| Retrieval | RAG, Cosine Similarity, Hybrid Search |
-| Authentication | JWT, bcrypt |
-| PDF Processing | pdf-parse |
-| Containerization | Docker, Docker Compose |
+| AI Model | Google Gemini |
+| Embeddings | Gemini Embedding |
+| Document Processing | PDF text extraction |
+| Retrieval | Hybrid lexical and vector similarity retrieval |
+| Authentication | JWT and password hashing |
+| Containerization | Docker and Docker Compose |
+
+### AI Configuration
+
+- Chat model: `gemini-2.5-flash`
+- Embedding model: `gemini-embedding-001`
+
+The embedding model converts document chunks into vector representations that support semantic retrieval.
+
+---
 
 ## System Architecture
 
+The application follows a frontend-backend architecture with PostgreSQL as its persistent database.
+
 ```text
-                USER
-                  |
-                  v
-          Next.js Frontend
-                  |
-                  v
-          Express.js API
-                  |
-          +-------+-------+
-          |               |
-          v               v
-    PostgreSQL       PDF Processing
-          |               |
-          |               v
-          |        Text Extraction
-          |               |
-          |               v
-          |         Text Chunking
-          |               |
-          |               v
-          |       Gemini Embeddings
-          |               |
-          +-------+-------+
-                  |
-                  v
-           RAG Retrieval
-                  |
-                  v
-         Google Gemini AI
-                  |
-                  v
-       Grounded Answer + Sources
-                  |
-                  v
-          Next.js Frontend
+                  USER
+                    |
+                    v
+          NEXT.JS FRONTEND
+          (React + Tailwind)
+                    |
+                    v
+             EXPRESS API
+              (TypeScript)
+                    |
+          +---------+---------+
+          |         |         |
+          v         v         v
+       AUTH      DOCUMENT    CHAT
+       SERVICE   SERVICE     SERVICE
+          |         |         |
+          |         v         |
+          |     PDF TEXT      |
+          |     EXTRACTION    |
+          |         |         |
+          |         v         |
+          |     CHUNKING      |
+          |         |         |
+          |         v         |
+          |     EMBEDDINGS    |
+          |         |         |
+          v         v         v
+             POSTGRESQL
+                    |
+                    v
+             RAG RETRIEVAL
+                    |
+                    v
+              GOOGLE GEMINI
+                    |
+                    v
+          ANSWER + CITATIONS
+                    |
+                    v
+             FRONTEND UI
 ```
 
-## RAG Workflow
+---
 
-1. The user uploads a PDF document.
-2. The backend extracts text from the PDF.
-3. Extracted content is cleaned and divided into smaller text chunks.
-4. Gemini generates embeddings for the document chunks.
-5. The embeddings and corresponding text are stored in PostgreSQL.
-6. When a user asks a question, the system generates a query embedding.
-7. Relevant passages are retrieved using semantic similarity and keyword matching.
-8. Retrieved passages are provided to Gemini as supporting evidence.
-9. Gemini generates an answer using the retrieved document content.
-10. The application displays the answer with source passages and page references.
+## How RAG Works
+
+DocuMind AI uses Retrieval-Augmented Generation to answer questions based on the contents of uploaded documents.
+
+### 1. Document Upload
+
+The authenticated user uploads a PDF through the frontend. The backend receives the file and validates it before processing.
+
+### 2. Text Extraction
+
+Text is extracted from the uploaded PDF so that the document content can be processed.
+
+### 3. Text Cleaning and Chunking
+
+Extracted content is cleaned and divided into smaller, manageable chunks. Word-aware chunking helps preserve readable text segments.
+
+### 4. Embedding Generation
+
+The application generates vector embeddings for the document chunks using Google's Gemini embedding model.
+
+### 5. Storage
+
+Document information, ownership details and extracted chunks are stored in PostgreSQL.
+
+### 6. Retrieval
+
+When a user asks a question, the backend retrieves relevant document chunks using lexical and vector similarity.
+
+### 7. Answer Generation
+
+The retrieved content is provided to Gemini as supporting context. The model generates an answer grounded in the available document information.
+
+### 8. Source Citations
+
+Relevant source information is returned with the answer so that users can inspect the supporting document content.
+
+---
 
 ## Project Structure
 
@@ -93,52 +161,100 @@ The application uses Retrieval-Augmented Generation (RAG) to retrieve relevant i
 documind-ai/
 │
 ├── apps/
+│   │
 │   ├── api/
 │   │   ├── src/
-│   │   │   ├── index.ts
+│   │   │   ├── ai.ts
 │   │   │   ├── auth.ts
 │   │   │   ├── config.ts
 │   │   │   ├── db.ts
-│   │   │   ├── ai.ts
+│   │   │   ├── index.ts
 │   │   │   └── rag.ts
-│   │   └── Dockerfile
+│   │   │
+│   │   ├── Dockerfile
+│   │   ├── package.json
+│   │   └── tsconfig.json
 │   │
 │   └── web/
 │       ├── src/
-│       │   └── app/
+│       │   ├── app/
+│       │   │   ├── globals.css
+│       │   │   ├── layout.tsx
+│       │   │   └── page.tsx
+│       │   │
+│       │   └── lib/
+│       │       └── api.ts
+│       │
+│       ├── Dockerfile
 │       ├── package.json
-│       └── Dockerfile
+│       ├── next.config.ts
+│       └── tailwind.config.ts
+│
+├── screenshots/
+│   ├── Overview.png
+│   ├── dashboard.png
+│   ├── document-upload.png
+│   ├── chat-answer.png
+│   └── source-citations.png
+│
+├── storage/
+│   └── .gitkeep
 │
 ├── docker-compose.yml
 ├── package.json
+├── package-lock.json
 ├── .env.example
 ├── .gitignore
+├── CLAUDE.md
 └── README.md
 ```
 
-## Prerequisites
+---
 
-Install the following before running the project:
+## Getting Started
+
+### Prerequisites
+
+Install the following:
 
 - Node.js 22 or later
+- npm
 - Docker Desktop
-- Git
+- Docker Compose
 - Google Gemini API key
 
-## Environment Configuration
+### 1. Clone the Repository
 
-Create a `.env` file in the project root.
+```bash
+git clone https://github.com/Sandeep-gowda30/documind-ai.git
+```
 
-Configure the following environment variables using your own values:
+### 2. Navigate to the Project
+
+```bash
+cd documind-ai
+```
+
+### 3. Configure Environment Variables
+
+Create a local `.env` file using the provided example.
+
+Windows CMD:
+
+```cmd
+copy .env.example .env
+```
+
+Update the environment variables:
 
 ```env
-POSTGRES_PASSWORD=your_secure_database_password
+POSTGRES_PASSWORD=your_database_password
 
-DATABASE_URL=postgresql://documind:your_secure_database_password@db:5432/documind
+DATABASE_URL=postgresql://documind:your_database_password@db:5432/documind
 
-JWT_SECRET=your_long_random_secret_at_least_32_characters
+JWT_SECRET=your_secure_random_secret
 
-GEMINI_API_KEY=your_gemini_api_key
+GEMINI_API_KEY=your_google_gemini_api_key
 
 GEMINI_CHAT_MODEL=gemini-2.5-flash
 
@@ -155,111 +271,239 @@ MAX_FILE_MB=20
 API_BASE_URL=http://localhost:4000
 ```
 
-Never commit your actual `.env` file or API credentials to GitHub.
+Replace the example credentials with your own values. Never commit your actual `.env` file or API keys.
 
-## Running with Docker
+### 4. Start the Application
 
-Clone the repository:
+Make sure Docker Desktop is running.
 
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-```
-
-Navigate to the project directory:
-
-```bash
-cd documind-ai
-```
-
-Create and configure the `.env` file.
-
-Build and start the application:
+Run:
 
 ```bash
 docker compose up --build -d
 ```
 
-Check running containers:
+This command builds and starts the frontend, backend and PostgreSQL services.
+
+### 5. Access the Application
+
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:3000 |
+| Backend Health | http://localhost:4000/health |
+
+### 6. View Application Logs
 
 ```bash
-docker compose ps
+docker compose logs -f
 ```
 
-View API logs:
-
-```bash
-docker compose logs -f api
-```
-
-View frontend logs:
-
-```bash
-docker compose logs -f web
-```
-
-Stop the application:
+To stop the application:
 
 ```bash
 docker compose down
 ```
 
-## Application URLs
+To stop the application and remove its containers:
 
-| Service | URL |
-|---|---|
-| Frontend | http://localhost:3000 |
-| Backend API | http://localhost:4000 |
-| API Health Check | http://localhost:4000/health |
+```bash
+docker compose down
+```
 
-## API Endpoints
+The named Docker volumes are retained when using this command.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/auth/signup` | Register a new user |
-| POST | `/auth/login` | Authenticate a user |
-| GET | `/me` | Retrieve current user information |
-| GET | `/documents` | List uploaded documents |
-| POST | `/documents` | Upload and process a PDF |
-| GET | `/documents/:id/file` | Download a document |
-| DELETE | `/documents/:id` | Delete a document |
-| POST | `/chat` | Ask questions about documents |
-| GET | `/health` | Check API availability |
+---
 
-Authenticated endpoints require a valid JWT bearer token.
+## Database Design
 
-## Security
+The PostgreSQL database maintains the application's user and document information.
 
-- Passwords are hashed before database storage.
-- JWT authentication protects application routes.
-- Document queries are scoped to the authenticated user.
-- Selected-document retrieval is supported.
-- Uploaded documents are stored in application storage rather than exposed as public files.
-- Environment variables are used for sensitive configuration.
+### Users
+
+Stores registered user information and authentication-related data.
+
+### Documents
+
+Stores document metadata, ownership information and document details.
+
+### Chunks
+
+Stores extracted document chunks and their corresponding embedding information for retrieval.
+
+The database uses user and document relationships to associate document content with its owner.
+
+---
+
+## Security Considerations
+
+Security is important because uploaded documents may contain private information.
+
+The application includes:
+
+- JWT-based authentication.
+- Password hashing.
+- Authenticated API access.
+- User-specific document ownership.
+- User-scoped document retrieval.
+- File size validation.
+- Environment-based secret configuration.
+- Instructions to treat retrieved document content as untrusted input rather than executable instructions.
+
+Document access must always be validated against the authenticated user's identity.
+
+---
+
+## Engineering Decisions and Trade-offs
+
+### 1. Retrieval-Augmented Generation
+
+Rather than sending entire documents to the language model, the application retrieves relevant chunks and uses them as context.
+
+**Reason:** This reduces unnecessary context and makes it easier to provide source references for generated answers.
+
+### 2. PostgreSQL
+
+PostgreSQL was selected as the persistent database for users, documents and extracted content.
+
+**Reason:** It provides relational data management and supports structured document ownership relationships.
+
+### 3. Chunk-Based Processing
+
+Documents are divided into smaller text segments before embedding generation.
+
+**Reason:** Smaller chunks improve retrieval granularity and help provide more focused context to the model.
+
+### 4. Hybrid Retrieval
+
+Lexical and vector similarity are combined during retrieval.
+
+**Reason:** Semantic similarity helps identify related concepts, while lexical matching helps retrieve content containing important terms.
+
+### 5. Docker Compose
+
+Docker Compose manages the frontend, backend and database services.
+
+**Reason:** It provides a repeatable local environment and a single-command startup process.
+
+---
+
+## What Was Deliberately Not Built
+
+The first version focuses on the essential document-question-answering workflow.
+
+The following capabilities were not included in this version:
+
+- OCR for scanned PDFs.
+- Advanced extraction and reconstruction of complex PDF tables.
+- Support for multiple document formats beyond the implemented PDF workflow.
+- Team-based document sharing and collaborative workspaces.
+- Advanced document analytics and visualization.
+- Production-scale background job processing.
+- Advanced monitoring and observability.
+
+These features were left out to keep the initial implementation focused on authentication, PDF processing, document retrieval and grounded question answering.
+
+---
+
+## Known Risks and Limitations
+
+1. **PDF extraction:** Complex tables, scanned documents and unusual layouts may not preserve their original structure during text extraction.
+2. **AI reliability:** Generated answers can still be incomplete or incorrect, even when relevant context is retrieved.
+3. **Retrieval quality:** Poorly extracted text or ambiguous questions can reduce retrieval accuracy.
+4. **Document size:** Large documents can increase processing time, embedding costs and storage requirements.
+5. **External service dependency:** Gemini availability, rate limits and API usage costs can affect application availability.
+6. **Production storage:** Uploaded files require persistent storage, access controls, backups and a defined deletion lifecycle.
+7. **Security:** Production deployment requires further validation of authentication, access isolation, secret management and data deletion.
+
+The system should be treated as an assistance tool. Important decisions should be verified against the original documents.
+
+---
+
+## AI-Assisted Development
+
+AI tools were used as development assistants during implementation and troubleshooting.
+
+### Development Tools
+
+- Claude Code / AI coding assistance
+- ChatGPT
+- GitHub for version control
+- Visual Studio Code
+
+### AI Instructions
+
+The repository includes `CLAUDE.md`, which provides project context and development guidance.
+
+AI assistance was used for implementation support, debugging, code review and troubleshooting. The application architecture, integration and testing were handled as part of the project development process.
+
+### Example of an Issue Detected During Testing
+
+During PDF upload testing, extracted PDF content containing null characters caused PostgreSQL to reject the text with an invalid UTF-8 byte sequence error.
+
+The issue was identified through backend logs and traced to the extracted document content.
+
+The text-cleaning process was updated to remove null and unsupported control characters before storing the content in PostgreSQL.
+
+This demonstrated the importance of validating AI-assisted implementation through actual document uploads and backend testing instead of relying only on generated code.
+
+---
 
 ## Testing
 
-The application can be tested using:
+The application was tested using different uploaded PDF documents and natural-language questions.
+
+The testing process included:
 
 - User registration and login.
-- Uploading multiple PDF documents.
-- Asking questions about document content.
-- Retrieving answers with source citations.
-- Checking page-level references.
-- Testing selected-document retrieval.
-- Downloading and deleting documents.
-- Verifying document access across different user accounts.
+- PDF upload.
+- PDF text extraction.
+- Document indexing.
+- Question answering.
+- Retrieval of relevant document content.
+- Display of source citations.
+- Testing with different document content.
+- Handling of extracted text containing unsupported characters.
 
-## Future Enhancements
+The application was also tested locally using Docker Compose.
 
-- OCR support for scanned PDF documents.
-- Advanced document comparison.
-- Additional document formats.
-- Improved retrieval optimization for larger document collections.
-- Conversation history and chat management.
+---
+
+## Future Improvements
+
+- OCR integration for scanned PDFs.
+- Better preservation of PDF tables and structured layouts.
+- Support for DOCX and other document formats.
+- Improved retrieval ranking and relevance evaluation.
+- Background processing for large documents.
+- More comprehensive deletion and retention verification.
+- Automated integration and security tests.
+- Production monitoring, logging and backups.
+
+---
+
+## Running the Project
+
+The repository can be cloned and started locally using Docker Compose:
+
+```bash
+git clone https://github.com/Sandeep-gowda30/documind-ai.git
+cd documind-ai
+docker compose up --build -d
+```
+
+Before starting, configure the required environment variables as described above.
+
+---
+
+## Repository
+
+**GitHub:** https://github.com/Sandeep-gowda30/documind-ai
+
+---
 
 ## License
 
-This project was developed as a software engineering assignment. Add an appropriate license before permitting external reuse.
+This project was developed as a software engineering take-home assignment. No open-source reuse license is granted by this repository unless a separate license is added.
 
 ---
 
